@@ -13,16 +13,18 @@ public partial class PaginaCopiasSeguridad : ContentPage
 {
     private readonly ServicioRespaldoCifrado _respaldo;
     private readonly ServicioRestauracionCifrada _restauracion;
+    private readonly ServicioPiloto _piloto;
     private Guid? _vistaPrevia;
     private bool _ocupado;
 
     public PaginaCopiasSeguridad(
         ServicioRespaldoCifrado respaldo,
-        ServicioRestauracionCifrada restauracion)
+        ServicioRestauracionCifrada restauracion, ServicioPiloto piloto)
     {
         InitializeComponent();
         _respaldo = respaldo;
         _restauracion = restauracion;
+        _piloto = piloto;
     }
 
     private void OnContrasenaCompleted(object? sender, EventArgs e)
@@ -90,6 +92,7 @@ public partial class PaginaCopiasSeguridad : ContentPage
         {
             // El servicio cifra los datos antes de generar el archivo .ssbackup.
             var resultado = await _respaldo.CrearRespaldoAsync(contrasena);
+            _piloto.Registrar("respaldo_creado");
 
             // No conservar la frase en los controles mientras se comparte.
             ContrasenaEntry.Text = string.Empty;
@@ -119,6 +122,7 @@ public partial class PaginaCopiasSeguridad : ContentPage
         }
         catch (Exception ex)
         {
+            _piloto.Registrar("respaldo_error");
             System.Diagnostics.Debug.WriteLine($"HU16 - Exportar copia: {ex.GetType().Name}");
             // No incluir excepciones internas, rutas ni datos de la cuenta en la interfaz.
             MostrarMensaje(
@@ -259,6 +263,7 @@ public partial class PaginaCopiasSeguridad : ContentPage
         }
         catch (Exception ex)
         {
+            _piloto.Registrar("respaldo_error");
             System.Diagnostics.Debug.WriteLine(
                 $"HU16 - Lectura de copia: {ex.GetType().Name}");
             MostrarResultadoRestauracion(
@@ -306,6 +311,8 @@ public partial class PaginaCopiasSeguridad : ContentPage
         try
         {
             var resultado = await _restauracion.RestaurarAsync(_vistaPrevia.Value);
+            if (resultado.CursosAgregados > 0 || resultado.TareasAgregadas > 0)
+                _piloto.Registrar("respaldo_restaurado");
             VistaPreviaBorder.IsVisible = false;
             _vistaPrevia = null;
             _restauracionTienePendientes = false;
@@ -328,6 +335,7 @@ public partial class PaginaCopiasSeguridad : ContentPage
         }
         catch (Exception ex)
         {
+            _piloto.Registrar("respaldo_error");
             System.Diagnostics.Debug.WriteLine(
                 $"HU16 - Restauración: {ex.GetType().Name}");
             MostrarResultadoRestauracion(

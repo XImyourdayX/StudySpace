@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="StudySpace.Vistas.PaginaPiloto"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light={StaticResource FondoClaro}, Dark={StaticResource FondoOscuro}}">
+    <ContentPage.Resources>
+        <ResourceDictionary>
+        <Style x:Key="TituloPiloto" TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoClaro}, Dark=#F5F1FF}"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+        </Style>
+        <Style x:Key="TextoPiloto" TargetType="Label">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark=#C1BBD8}"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style x:Key="BotonPiloto" TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#6743C1"/>
+            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="MinimumHeightRequest" Value="48"/>
+            <Setter Property="FontAttributes" Value="Bold"/>
+        </Style>
+        <Style x:Key="EstrellaPiloto" TargetType="Button">
+            <Setter Property="Text" Value="☆"/>
+            <Setter Property="BackgroundColor" Value="Transparent"/>
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#626B80, Dark=#C1BBD8}"/>
+            <Setter Property="FontSize" Value="30"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinimumHeightRequest" Value="48"/>
+        </Style>
+        <Style x:Key="TarjetaPiloto" TargetType="Border">
+            <Setter Property="StrokeThickness" Value="1"/>
+            <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource BordeClaro}, Dark=#393451}"/>
+            <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource TarjetaClaro}, Dark={StaticResource TarjetaOscuro}}"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+        <Style x:Key="SubtituloPiloto" TargetType="Label" BasedOn="{StaticResource TituloPiloto}">
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+        <Style x:Key="SecundarioPiloto" TargetType="Button">
+            <Setter Property="TextColor" Value="{AppThemeBinding Light=#6743C1, Dark=#C6A0FF}"/>
+            <Setter Property="BackgroundColor" Value="Transparent"/>
+            <Setter Property="BorderColor" Value="{AppThemeBinding Light={StaticResource BordeClaro}, Dark=#484160}"/>
+            <Setter Property="BorderWidth" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="MinimumHeightRequest" Value="48"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto,*">
+            <Grid Padding="18,12,18,10" ColumnDefinitions="44,*" ColumnSpacing="12" MaximumWidthRequest="500">
+                <Button Text="&#xe5c4;" FontFamily="IconosMaterial" FontSize="24" Padding="0" BackgroundColor="Transparent" TextColor="{AppThemeBinding Light={StaticResource AcentoClaro}, Dark={StaticResource AcentoOscuro}}" Clicked="OnVolver" SemanticProperties.Description="Volver al perfil"/>
+                <VerticalStackLayout Grid.Column="1" Spacing="2" VerticalOptions="Center">
+                    <Label Text="Study Space" Style="{StaticResource TextoPiloto}"/>
+                    <Label Text="Ayúdanos a mejorar" Style="{StaticResource TituloPiloto}" FontSize="23"/>
+                </VerticalStackLayout>
+            </Grid>
+        <ScrollView Grid.Row="1" x:Name="ContenidoScroll">
+            <VerticalStackLayout Padding="18,4,18,26" Spacing="14" MaximumWidthRequest="500" HorizontalOptions="Fill">
+                <Border Style="{StaticResource TarjetaPiloto}">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="18"/></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="PRUEBA DE CAMPO  ·  7 DÍAS" FontSize="11" FontAttributes="Bold" TextColor="{AppThemeBinding Light=#6743C1, Dark=#C6A0FF}"/>
+                        <Label Text="Tu experiencia nos ayuda a mejorar" Style="{StaticResource TituloPiloto}" FontSize="22"/>
+                        <Label Text="Usa Study Space para organizar tus actividades reales. Participar es voluntario, gratuito y no condiciona el acceso a la app." Style="{StaticResource TextoPiloto}"/>
+                        <Border Padding="12" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light=#F0EBFA, Dark=#29233F}">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="12"/></Border.StrokeShape>
+                            <VerticalStackLayout Spacing="6">
+                                <Label Text="Tu estado" FontSize="12" Style="{StaticResource TextoPiloto}"/>
+                                <Label x:Name="EstadoLabel" Text="Consultando participación…" Style="{StaticResource TituloPiloto}" FontSize="15"/>
+                                <VerticalStackLayout x:Name="ProgresoPanel" IsVisible="False" Spacing="6">
+                                    <Label x:Name="ProgresoLabel" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                                    <ProgressBar x:Name="ProgresoBar" Progress="0" ProgressColor="{AppThemeBinding Light=#6743C1, Dark=#C6A0FF}" HeightRequest="8"/>
+                                    <Label x:Name="FechasLabel" Style="{StaticResource TextoPiloto}"/>
+                                </VerticalStackLayout>
+                                <Label x:Name="SiguienteLabel" Text="Espera mientras comprobamos tu estado." Style="{StaticResource TextoPiloto}"/>
+                            </VerticalStackLayout>
+                        </Border>
+                        <ActivityIndicator x:Name="Cargando" IsRunning="False" IsVisible="False" Color="{AppThemeBinding Light={StaticResource AcentoClaro}, Dark={StaticResource AcentoOscuro}}"/>
+                        <Button x:Name="ActualizarButton" Text="Actualizar estado y sincronizar" Clicked="OnActualizar" Style="{StaticResource SecundarioPiloto}"/>
+                        <Label Text="Con conexión, consulta tu estado y reintenta el envío de registros pendientes. No necesitas pulsarlo cada vez que uses la app." Style="{StaticResource TextoPiloto}" FontSize="12"/>
+                        <Label x:Name="MensajeLabel" IsVisible="False" Style="{StaticResource TextoPiloto}"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border x:Name="GuiaPanel" IsVisible="False" Style="{StaticResource TarjetaPiloto}">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="18"/></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="¿Qué tengo que hacer?" Style="{StaticResource SubtituloPiloto}"/>
+                        <Label Text="01  ·  Inicia la prueba" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                        <Label Text="Lee las condiciones, introduce el código de invitación del equipo y confirma tu participación. Los 7 días comienzan cuando el servidor acepta tu inscripción." Style="{StaticResource TextoPiloto}"/>
+                        <Label Text="02  ·  Utiliza la app durante la semana" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                        <Label Text="Crea cursos y tareas, revisa el calendario, completa actividades y prueba las funciones que necesites. No tienes que enviar capturas ni escribir los registros a mano." Style="{StaticResource TextoPiloto}"/>
+                        <Label Text="03  ·  Cuéntanos cómo te fue" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                        <Label Text="Puedes calificar y comentar desde esta pantalla durante la prueba. Al terminar, la app intentará mostrarte una invitación cuando vuelvas a Inicio o Perfil con conexión. Tienes hasta 7 días adicionales para enviar o actualizar tu opinión." Style="{StaticResource TextoPiloto}"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border x:Name="EvaluacionPanel" IsVisible="False" Style="{StaticResource TarjetaPiloto}">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="18"/></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Tu opinión importa" Style="{StaticResource SubtituloPiloto}"/>
+                        <Label Text="¿Cómo calificarías Study Space?" FontSize="18" HorizontalTextAlignment="Center" Style="{StaticResource TituloPiloto}"/>
+                        <Label Text="Elige de 1 (muy mala) a 5 (excelente). Sé sincero: no hay respuestas correctas o incorrectas." Style="{StaticResource TextoPiloto}" HorizontalTextAlignment="Center"/>
+                    <Grid ColumnDefinitions="*,*,*,*,*" ColumnSpacing="2">
+                        <Button x:Name="Estrella1" Grid.Column="0" Style="{StaticResource EstrellaPiloto}" Clicked="OnEstrella" SemanticProperties.Description="1 estrella"/>
+                        <Button x:Name="Estrella2" Grid.Column="1" Style="{StaticResource EstrellaPiloto}" Clicked="OnEstrella" SemanticProperties.Description="2 estrellas"/>
+                        <Button x:Name="Estrella3" Grid.Column="2" Style="{StaticResource EstrellaPiloto}" Clicked="OnEstrella" SemanticProperties.Description="3 estrellas"/>
+                        <Button x:Name="Estrella4" Grid.Column="3" Style="{StaticResource EstrellaPiloto}" Clicked="OnEstrella" SemanticProperties.Description="4 estrellas"/>
+                        <Button x:Name="Estrella5" Grid.Column="4" Style="{StaticResource EstrellaPiloto}" Clicked="OnEstrella" SemanticProperties.Description="5 estrellas"/>
+                    </Grid>
+                    <Label x:Name="CalificacionLabel" Text="Selecciona una calificación" HorizontalTextAlignment="Center" Style="{StaticResource TextoPiloto}"/>
+                        <Label Text="Comentarios y recomendaciones (opcional)" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                        <Label Text="Puedes contarnos qué te resultó útil, qué fue difícil de usar, si encontraste algún error o qué mejorarías. No incluyas datos sensibles ni información personal de otras personas." Style="{StaticResource TextoPiloto}"/>
+                        <Border Padding="8" Stroke="{AppThemeBinding Light={StaticResource BordeClaro}, Dark=#484160}" BackgroundColor="{AppThemeBinding Light={StaticResource FondoClaro}, Dark={StaticResource FondoOscuro}}">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="12"/></Border.StrokeShape>
+                            <Editor x:Name="ComentarioEditor" Placeholder="Lo que más me gustó fue… / Me gustaría mejorar…" HeightRequest="140" MaxLength="1000" TextChanged="OnComentario" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark=#F5F1FF}" PlaceholderColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark=#C1BBD8}" BackgroundColor="Transparent"/>
+                        </Border>
+                        <Label x:Name="ContadorLabel" Text="0 / 1000" HorizontalTextAlignment="End" Style="{StaticResource TextoPiloto}"/>
+                        <Label x:Name="EvaluacionEstadoLabel" Style="{StaticResource TextoPiloto}"/>
+                        <Button x:Name="EnviarButton" Text="Enviar evaluación" Clicked="OnEnviar" Style="{StaticResource BotonPiloto}"/>
+                        <Label Text="Necesitas conexión para enviarla. Solo se conserva tu última respuesta; puedes actualizarla hasta 7 días después de terminar tu prueba." Style="{StaticResource TextoPiloto}"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border x:Name="PrivacidadPanel" IsVisible="False" Style="{StaticResource TarjetaPiloto}">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="18"/></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="Antes de participar" Style="{StaticResource SubtituloPiloto}"/>
+                        <Label Text="Qué registramos" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                        <Label Text="Registramos acciones realizadas (por ejemplo, crear o completar tareas), ciertos errores y una señal de uso por día de la app, Cursos, Tareas, Calendario y Reportes. No registramos cada pantalla que visitas. Incluimos fecha y hora, versión e identificador vinculado a tu cuenta. Solo durante los 7 días autorizados." Style="{StaticResource TextoPiloto}"/>
+                        <Label Text="Qué NO registramos en el piloto" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                        <Label Text="Títulos o descripciones de tus tareas, contraseñas ni códigos de verificación. Tus comentarios sí se envían si decides compartirlos." Style="{StaticResource TextoPiloto}"/>
+                        <Label Text="Tú decides" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                        <Label Text="Solo para personas de 18 años o más. Puedes no participar o retirarte en cualquier momento sin perder tu cuenta, cursos ni tareas. El equipo autorizado usa los datos para mejorar Study Space y presentar resultados académicos anonimizados." Style="{StaticResource TextoPiloto}"/>
+                        <Label x:Name="ResponsableLabel" Style="{StaticResource TextoPiloto}"/>
+                        <Label Text="Conservación prevista: 30 días después de acabar la prueba. Consulta los detalles antes de aceptar." Style="{StaticResource TextoPiloto}"/>
+                        <Button x:Name="DetallesButton" Text="Ver información completa de privacidad" Clicked="OnDetalles" Style="{StaticResource SecundarioPiloto}"/>
+                        <VerticalStackLayout x:Name="DetallesPanel" IsVisible="False" Spacing="8">
+                            <Label Text="Datos y finalidad" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                            <Label Text="Se envían al servidor la categoría del evento, fecha y hora UTC, versión de la app y código de participante vinculado a tu cuenta (datos seudonimizados). Tu calificación y comentario opcional también se guardan en el servidor. El equipo autorizado los consulta para mejorar la app y elaborar resultados académicos anonimizados. El proveedor de alojamiento procesa los datos para prestar el servicio." Style="{StaticResource TextoPiloto}"/>
+                            <Label Text="Conexión y duración" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                            <Label Text="Los registros se intentan enviar automáticamente. Sin conexión, pueden quedar pendientes en el teléfono y reintentarse al reconectar, hasta dos días después del fin de la prueba. No se recopilan nuevas acciones de uso después de los 7 días. Puedes evaluar hasta 7 días más; los comentarios requieren conexión para guardarse." Style="{StaticResource TextoPiloto}"/>
+                            <Label Text="Retirada, derechos y conservación" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                            <Label Text="Desde esta pantalla puedes retirar tu participación: se detiene el registro local y se solicita el borrado de tus eventos y evaluación en el servidor. Sin conexión, la retirada queda pendiente hasta confirmarse al reconectar. Puede conservarse temporalmente una constancia de inscripción y retirada. El plazo previsto de conservación es de 30 días desde el fin de la prueba. Para consultas o ejercicio de tus derechos de acceso, rectificación, cancelación u oposición, usa el contacto indicado arriba." Style="{StaticResource TextoPiloto}"/>
+                            <Label Text="Participa solo si tienes 18 años o más. No incluyas información personal de otras personas ni datos sensibles en tus comentarios. Si no aceptas, puedes seguir utilizando Study Space normalmente." Style="{StaticResource TextoPiloto}"/>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+                <Border x:Name="InscripcionPanel" IsVisible="False" Style="{StaticResource TarjetaPiloto}">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="18"/></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Comienza tus 7 días" Style="{StaticResource SubtituloPiloto}"/>
+                        <Label Text="Código de invitación" Style="{StaticResource TituloPiloto}" FontSize="14"/>
+                        <Label Text="Es el código que te entregó el equipo de Study Space, no tu contraseña ni el código de verificación del correo." Style="{StaticResource TextoPiloto}"/>
+                        <Border Padding="10,2" Stroke="{AppThemeBinding Light=#B8ACDB, Dark=#615280}" BackgroundColor="{AppThemeBinding Light={StaticResource FondoClaro}, Dark={StaticResource FondoOscuro}}">
+                            <Border.StrokeShape><RoundRectangle CornerRadius="12"/></Border.StrokeShape>
+                            <Entry x:Name="CodigoEntry" Placeholder="Introduce el código de invitación" MaxLength="128" IsPassword="True" MinimumHeightRequest="48" IsSpellCheckEnabled="False" IsTextPredictionEnabled="False" TextColor="{AppThemeBinding Light={StaticResource TextoClaro}, Dark=#F5F1FF}" PlaceholderColor="{AppThemeBinding Light={StaticResource TextoSecundarioClaro}, Dark=#C1BBD8}"/>
+                        </Border>
+                        <Grid ColumnDefinitions="44,*" ColumnSpacing="8">
+                            <CheckBox x:Name="ConsentimientoCheck" Color="{AppThemeBinding Light={StaticResource AcentoClaro}, Dark={StaticResource AcentoOscuro}}" SemanticProperties.Description="Confirmo que tengo 18 años o más y acepto participar voluntariamente"/>
+                            <Label Grid.Column="1" VerticalOptions="Center" Text="Tengo 18 años o más, he leído la información sobre el tratamiento de datos y acepto participar voluntariamente." Style="{StaticResource TextoPiloto}"/>
+                        </Grid>
+                        <Button x:Name="InscribirButton" Text="Aceptar e iniciar mis 7 días" Clicked="OnInscribir" Style="{StaticResource BotonPiloto}"/>
+                        <Label Text="Al aceptar con un código válido y conexión, comenzará tu prueba. No se realiza ningún cobro." Style="{StaticResource TextoPiloto}" FontSize="12"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border x:Name="RetiradaPanel" IsVisible="False" Style="{StaticResource TarjetaPiloto}">
+                    <Border.StrokeShape><RoundRectangle CornerRadius="18"/></Border.StrokeShape>
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Tú tienes el control" Style="{StaticResource SubtituloPiloto}"/>
+                        <Label Text="Si prefieres dejar de participar, puedes detener los registros y solicitar su borrado. Tu cuenta y tus actividades académicas se mantienen." Style="{StaticResource TextoPiloto}"/>
+                        <Button x:Name="RetirarButton" IsVisible="False" Text="Retirar mi participación" Clicked="OnRetirar" TextColor="{AppThemeBinding Light=#A52144, Dark=#FF9DB5}" BackgroundColor="Transparent" MinimumHeightRequest="48" FontAttributes="Bold"/>
+                    </VerticalStackLayout>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

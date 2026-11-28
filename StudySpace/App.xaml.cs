@@ -1,7 +1,9 @@
-﻿
+
 using System.Diagnostics;
 using Aplicacion.CasosDeUso;
 using StudySpace.Servicios;
+using StudySpace.Vistas;
+using Microsoft.Maui.ApplicationModel;
 
 #if ANDROID
 using Plugin.LocalNotification;
@@ -16,6 +18,8 @@ public partial class App : Application
     private readonly ServicioAutenticacion _auth;
     private readonly ServicioTareas _tareas;
     private readonly ServicioNotificaciones _notificaciones;
+    private readonly ServicioPiloto _piloto;
+    private bool _revisandoInvitacion;
 
     // HU13: se retiene la acción hasta que la sesión remota se valide.
     private readonly SemaphoreSlim _bloqueoPosponer = new(1, 1);
@@ -31,7 +35,8 @@ public partial class App : Application
         ServicioSesionRemota sesionRemota,
         ServicioAutenticacion auth,
         ServicioTareas tareas,
-        ServicioNotificaciones notificaciones)
+        ServicioNotificaciones notificaciones,
+        ServicioPiloto piloto)
     {
         InitializeComponent();
 
@@ -39,6 +44,8 @@ public partial class App : Application
         _auth = auth;
         _tareas = tareas;
         _notificaciones = notificaciones;
+        _piloto = piloto;
+        _piloto.ActividadActualizada += AlActualizarPiloto;
 
 #if ANDROID
         // HU13: registrar el manejador de la acción configurada en MauiProgram.
@@ -76,6 +83,7 @@ public partial class App : Application
         IActivationState? activationState)
     {
         var shell = new AppShell();
+        shell.Navigated += AlNavegarPiloto;
 
         // Comprobar el token al abrir la aplicacion.
         shell.Loaded += AlCargarShell;
@@ -191,6 +199,7 @@ public partial class App : Application
                 // HU13: procesar únicamente después de validar la identidad.
                 // Se mantiene en cola si el usuario está sin conexión o sin sesión.
                 await ProcesarPosposicionPendienteAsync();
+                _ = _piloto.IniciarActividadAsync(aperturaInicial ? "app_apertura" : "app_reanudacion");
 
                 // Al regresar desde segundo plano,
                 // conservar la pestaña actual.
@@ -244,6 +253,49 @@ public partial class App : Application
             _validandoSesion = false;
         }
     }
+    // PILOTO: consultas diarias por módulo, nunca navegación individual ni parámetros.
+    private void AlNavegarPiloto(object? sender, ShellNavigatedEventArgs e)
+    {
+        if (_auth.UsuarioActual == null || sender is not Shell shell) return;
+        string? evento = shell.CurrentPage switch
+        {
+            PaginaPrincipal => "vista_inicio",
+            PaginaCursos => "vista_cursos",
+            PaginaCalendario => "vista_calendario",
+
+            PaginaReportes => "vista_reportes",
+            PaginaDetalleCurso => "vista_detalle_curso",
+            PaginaDetalleTarea => "vista_detalle_tarea",
+            PaginaNuevaTarea => "vista_nueva_tarea",
+
+            _ => null
+        };
+        if (evento != null) _piloto.Registrar(evento);
+        AlActualizarPiloto();
+    }
+
+    private async void AlActualizarPiloto()
+    {
+        if (_revisandoInvitacion || _auth.UsuarioActual == null) return;
+        var shell = Shell.Current;
+        if (shell == null || !shell.IsEnabled || (shell.CurrentPage is not PaginaPrincipal && shell.CurrentPage is not PaginaPerfil)) return;
+        _revisandoInvitacion = true;
+        try
+        {
+            int usuario = _auth.UsuarioActual.Id;
+            if (!await _piloto.ReclamarInvitacionAsync()) return;
+            if (_auth.UsuarioActual?.Id != usuario || (shell.CurrentPage is not PaginaPrincipal && shell.CurrentPage is not PaginaPerfil)) return;
+            var eleccion = shell.CurrentPage.DisplayAlert("¡Gracias por acompañarnos!",
+                "Has completado siete días con Study Space. ¿Quieres calificar la aplicación y dejar tus recomendaciones?",
+                "Calificar Study Space", "En otro momento");
+            await _piloto.ConfirmarInvitacionLocalAsync(usuario);
+            bool evaluar = await eleccion;
+            if (evaluar && _auth.UsuarioActual?.Id == usuario) await shell.GoToAsync("piloto");
+        }
+        catch { /* No interrumpir la aplicación si el piloto no está disponible. */ }
+        finally { _revisandoInvitacion = false; }
+    }
+
     // =====================================================
     // HU13 - POSPONER DESDE UNA NOTIFICACIÓN ANDROID
     // =====================================================
@@ -329,11 +381,13 @@ public partial class App : Application
                 tarea.MinutosAviso,
                 tarea.CursoNombre);
 
+            _piloto.Registrar(pospuesta ? "recordatorio_pospuesto" : "recordatorio_no_pospuesto");
             Debug.WriteLine(
                 $"HU13: tarea {tareaId}, pospuesta: {pospuesta}.");
         }
         catch (Exception ex)
         {
+            _piloto.Registrar("recordatorio_error");
             Debug.WriteLine(
                 $"HU13: error al posponer: {ex.GetType().Name}: {ex.Message}");
         }

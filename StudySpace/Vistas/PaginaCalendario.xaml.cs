@@ -6,10 +6,12 @@ namespace StudySpace.Vistas;
 public partial class PaginaCalendario : ContentPage
 {
     private readonly CalendarioVM _vm;
+    private readonly StudySpace.Servicios.ServicioPiloto _piloto;
 
-    public PaginaCalendario(CalendarioVM vm)
+    public PaginaCalendario(CalendarioVM vm, StudySpace.Servicios.ServicioPiloto piloto)
     {
         _vm = vm;
+        _piloto = piloto;
         BindingContext = vm;
         InitializeComponent();
     }
@@ -37,6 +39,7 @@ public partial class PaginaCalendario : ContentPage
             return;
 
         await _vm.AbrirTareaCommand.ExecuteAsync(tarea);
+        _piloto.Registrar("calendario_tarea_abierta");
     }
 
     protected override async void OnAppearing()

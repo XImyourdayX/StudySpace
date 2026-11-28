@@ -16,18 +16,21 @@ public sealed class ServicioGestionDatosLocales
     private readonly ServicioAutenticacion _autenticacion;
     private readonly ServicioNotificaciones _notificaciones;
     private readonly ServicioRestauracionCifrada _restauracion;
+    private readonly ServicioPiloto _piloto;
     private readonly SemaphoreSlim _semaforo = new(1, 1);
 
     public ServicioGestionDatosLocales(
         ContextoBaseDatos contexto,
         ServicioAutenticacion autenticacion,
         ServicioNotificaciones notificaciones,
-        ServicioRestauracionCifrada restauracion)
+        ServicioRestauracionCifrada restauracion,
+        ServicioPiloto piloto)
     {
         _contexto = contexto;
         _autenticacion = autenticacion;
         _notificaciones = notificaciones;
         _restauracion = restauracion;
+        _piloto = piloto;
     }
 
     private const string ClaveLimpiezaPendiente = "HU17_UsuarioLocalBorradoRemotoPendiente";
@@ -73,6 +76,7 @@ public sealed class ServicioGestionDatosLocales
             int id = Preferences.Default.Get(ClaveLimpiezaPendiente, 0);
             if (id <= 0) return false;
 
+            await _piloto.EliminarCacheLocalAsync(id);
             var db = await _contexto.ObtenerDb();
             var idsNotificaciones = new List<int>();
 

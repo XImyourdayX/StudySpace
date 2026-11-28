@@ -51,16 +51,19 @@ public partial class PrincipalVM : ObservableObject
     [ObservableProperty]
     private double progreso;
 
+    private readonly ServicioPiloto _piloto;
+
     public PrincipalVM(
         ServicioTareas tareas,
         ServicioAutenticacion auth,
         ServicioCursos cursos,
-        ServicioNotificaciones notificaciones)
+        ServicioNotificaciones notificaciones, ServicioPiloto piloto)
     {
         _tareas = tareas;
         _auth = auth;
         _cursos = cursos;
         _notificaciones = notificaciones;
+        _piloto = piloto;
     }
 
     // HU06 - ORDEN DE PRIORIDAD
@@ -150,6 +153,7 @@ public partial class PrincipalVM : ObservableObject
         try
         {
             int tareaId = tarea.Id;
+            bool anterior = tarea.Completada;
 
             // CAMBIAR ESTADO EN SQLITE
             await _tareas.AlternarCompletada(tareaId);
@@ -160,6 +164,8 @@ public partial class PrincipalVM : ObservableObject
 
             if (tareaActualizada != null)
             {
+                if (tareaActualizada.Completada != anterior)
+                    _piloto.Registrar(tareaActualizada.Completada ? "tarea_completada" : "tarea_reabierta");
                 try
                 {
                     if (tareaActualizada.Completada)
@@ -187,18 +193,20 @@ public partial class PrincipalVM : ObservableObject
                             string nombreCurso =
                                 curso?.Nombre ?? "";
 
-                            await _notificaciones
+                            bool programada = await _notificaciones
                                 .ProgramarRecordatorio(
                                     tareaId,
                                     tareaActualizada.Titulo,
                                     tareaActualizada.FechaLimite,
                                     tareaActualizada.MinutosAviso,
                                     nombreCurso);
+                            _piloto.Registrar(programada ? "recordatorio_programado" : "recordatorio_no_programado");
                         }
                     }
                 }
                 catch (Exception ex)
                 {
+                    _piloto.Registrar("recordatorio_error");
                     System.Diagnostics.Debug.WriteLine(
                         $"HU05 - Error en recordatorio: {ex.Message}");
                 }
@@ -209,6 +217,7 @@ public partial class PrincipalVM : ObservableObject
         }
         catch (Exception ex)
         {
+            _piloto.Registrar("tarea_error");
             await Shell.Current.DisplayAlert(
                 "Aviso",
                 $"No se pudo actualizar la tarea: {ex.Message}",

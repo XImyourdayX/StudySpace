@@ -36,12 +36,15 @@ public partial class CursosVM : ObservableObject
     [ObservableProperty]
     private bool filtroFinalizadosActivo;
 
+    private readonly StudySpace.Servicios.ServicioPiloto _piloto;
+
     public CursosVM(
         ServicioCursos cursos,
-        ServicioTareas tareas)
+        ServicioTareas tareas, StudySpace.Servicios.ServicioPiloto piloto)
     {
         _cursos = cursos;
         _tareas = tareas;
+        _piloto = piloto;
     }
 
     public async Task Cargar()
@@ -136,6 +139,7 @@ public partial class CursosVM : ObservableObject
             return;
 
         var (ok, mensaje) = await _cursos.AgregarCurso(nombre);
+        _piloto.Registrar(ok ? "curso_creado" : "curso_rechazado");
 
         if (!ok)
         {

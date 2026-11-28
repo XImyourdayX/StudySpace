@@ -1,4 +1,4 @@
-﻿using Aplicacion.CasosDeUso;
+using Aplicacion.CasosDeUso;
 using Aplicacion.Interfaces;
 using Infraestructura.DBContext;
 using Infraestructura.Repositorios;
@@ -152,6 +152,7 @@ public static class MauiProgram
 
         builder.Services.AddSingleton<ServicioVerificacionCorreo>();
         builder.Services.AddSingleton<ServicioSesionRemota>();
+        builder.Services.AddSingleton<ServicioPiloto>();
         // HU17 - Verificación y borrado autenticado de la cuenta remota.
         builder.Services.AddSingleton<ServicioEliminacionCuentaRemota>();
         builder.Services.AddSingleton<ServicioRecuperacionContrasena>();
@@ -197,6 +198,7 @@ public static class MauiProgram
         builder.Services.AddTransient<PaginaNuevaTarea>();
         builder.Services.AddTransient<PaginaPrincipal>();
         builder.Services.AddTransient<PaginaPerfil>();
+        builder.Services.AddTransient<PaginaPiloto>();
         builder.Services.AddTransient<PaginaReportes>();
         // HU16: página de copias cifradas (solo exportación en este paso).
         builder.Services.AddTransient<PaginaCopiasSeguridad>();

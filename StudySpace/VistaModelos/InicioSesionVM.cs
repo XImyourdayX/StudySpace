@@ -1,4 +1,5 @@
-﻿using System.Net.Http;
+using System.Net.Http;
+using StudySpace.Servicios;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -16,6 +17,7 @@ public partial class InicioSesionVM : ObservableObject
     private readonly HttpClient _clientePhp;
     private readonly ServicioAutenticacion _auth;
     private readonly RepositorioVinculosUsuario _vinculos;
+    private readonly ServicioPiloto _piloto;
 
     // TOKEN REMOTO GUARDADO EN ALMACENAMIENTO SEGURO.
     // NO UTILIZAR PREFERENCES PARA ESTE TOKEN.
@@ -41,11 +43,12 @@ public partial class InicioSesionVM : ObservableObject
     public InicioSesionVM(
         [FromKeyedServices("ApiPHP")] HttpClient clientePhp,
         ServicioAutenticacion auth,
-        RepositorioVinculosUsuario vinculos)
+        RepositorioVinculosUsuario vinculos, ServicioPiloto piloto)
     {
         _clientePhp = clientePhp;
         _auth = auth;
         _vinculos = vinculos;
+        _piloto = piloto;
     }
 
     // =====================================================
@@ -187,6 +190,7 @@ public partial class InicioSesionVM : ObservableObject
             await Shell.Current.GoToAsync("//principal");
 
             accesoCompletado = true;
+            _ = _piloto.IniciarActividadAsync("sesion_inicio");
         }
         catch (TaskCanceledException)
         {

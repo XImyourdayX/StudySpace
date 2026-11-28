@@ -53,10 +53,13 @@ public partial class DetalleCursoVM : ObservableObject
     [ObservableProperty] private bool filtroPendientesActivo;
     [ObservableProperty] private bool filtroCompletadasActivo;
 
-    public DetalleCursoVM(ServicioCursos cursos, ServicioTareas tareas)
+    private readonly StudySpace.Servicios.ServicioPiloto _piloto;
+
+    public DetalleCursoVM(ServicioCursos cursos, ServicioTareas tareas, StudySpace.Servicios.ServicioPiloto piloto)
     {
         _cursos = cursos;
         _tareas = tareas;
+        _piloto = piloto;
     }
 
     // Cargar solo datos de la cuenta activa, como en la versión validada.
@@ -234,6 +237,7 @@ public partial class DetalleCursoVM : ObservableObject
         try
         {
             var (exito, mensaje) = await _cursos.EliminarCurso(_cursoId);
+            _piloto.Registrar(exito ? "curso_eliminado" : "curso_rechazado");
             if (!exito)
             {
                 await Shell.Current.DisplayAlert("No se pudo eliminar", mensaje, "OK");
@@ -244,6 +248,7 @@ public partial class DetalleCursoVM : ObservableObject
         }
         catch (Exception ex)
         {
+            _piloto.Registrar("curso_error");
             await Shell.Current.DisplayAlert("Error al eliminar", $"No se pudo eliminar el curso: {ex.Message}", "OK");
         }
         finally

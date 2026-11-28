@@ -27,16 +27,19 @@ public partial class DetalleTareaVM : ObservableObject
     private string textoCompletar = "Marcar como completada";
 
     // INYECCIÓN DE DEPENDENCIAS
+    private readonly ServicioPiloto _piloto;
+
     public DetalleTareaVM(
         ServicioTareas tareas,
         ServicioCursos cursos,
         ServicioNotificaciones notificaciones,
-        ServicioIntegracionCalendario integracionCalendario)
+        ServicioIntegracionCalendario integracionCalendario, ServicioPiloto piloto)
     {
         _tareas = tareas;
         _cursos = cursos;
         _notificaciones = notificaciones;
         _integracionCalendario = integracionCalendario;
+        _piloto = piloto;
     }
 
     // CARGAR DETALLE
@@ -75,6 +78,7 @@ public partial class DetalleTareaVM : ObservableObject
         try
         {
             int id = Tarea.Id;
+            bool anterior = Tarea.Completada;
 
             // ACTUALIZAR ESTADO EN SQLITE
             await _tareas.AlternarCompletada(id);
@@ -84,6 +88,9 @@ public partial class DetalleTareaVM : ObservableObject
 
             if (Tarea == null)
                 return;
+
+            if (Tarea.Completada != anterior)
+                _piloto.Registrar(Tarea.Completada ? "tarea_completada" : "tarea_reabierta");
 
             try
             {
@@ -110,24 +117,27 @@ public partial class DetalleTareaVM : ObservableObject
                         string nombreCurso =
                             curso?.Nombre ?? "";
 
-                        await _notificaciones
+                        bool programada = await _notificaciones
                             .ProgramarRecordatorio(
                                 id,
                                 Tarea.Titulo,
                                 Tarea.FechaLimite,
                                 Tarea.MinutosAviso,
                                 nombreCurso);
+                        _piloto.Registrar(programada ? "recordatorio_programado" : "recordatorio_no_programado");
                     }
                 }
             }
             catch (Exception ex)
             {
+                _piloto.Registrar("recordatorio_error");
                 System.Diagnostics.Debug.WriteLine(
                     $"HU05 - Error al actualizar recordatorio: {ex.Message}");
             }
         }
         catch (Exception ex)
         {
+            _piloto.Registrar("tarea_error");
             await Shell.Current.DisplayAlert(
                 "Aviso",
                 $"No se pudo actualizar la tarea: {ex.Message}",
@@ -181,6 +191,7 @@ public partial class DetalleTareaVM : ObservableObject
             // ELIMINAR DE SQLITE
             var (ok, mensaje) =
                 await _tareas.EliminarTarea(id);
+            _piloto.Registrar(ok ? "tarea_eliminada" : "tarea_rechazada");
 
             if (!ok)
             {
@@ -207,6 +218,7 @@ public partial class DetalleTareaVM : ObservableObject
         }
         catch (Exception ex)
         {
+            _piloto.Registrar("tarea_error");
             await Shell.Current.DisplayAlert(
                 "Aviso",
                 $"No se pudo eliminar la tarea: {ex.Message}",

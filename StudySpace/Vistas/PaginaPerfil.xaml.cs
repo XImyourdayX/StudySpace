@@ -12,6 +12,11 @@ public partial class PaginaPerfil : ContentPage
         BindingContext = _vm = vm;
     }
 
+    private async void OnPilotoTapped(object? sender, TappedEventArgs e)
+    {
+        await Shell.Current.GoToAsync("piloto");
+    }
+
     protected override void OnAppearing()
     {
         base.OnAppearing();

@@ -81,16 +81,19 @@ public partial class NuevaTareaVM : ObservableObject
     public bool TieneError =>
         !string.IsNullOrEmpty(MensajeError);
 
+    private readonly ServicioPiloto _piloto;
+
     public NuevaTareaVM(
         ServicioTareas tareas,
         ServicioCursos cursos,
         ServicioNotificaciones notificaciones,
-        ServicioIntegracionCalendario integracionCalendario)
+        ServicioIntegracionCalendario integracionCalendario, ServicioPiloto piloto)
     {
         _tareas = tareas;
         _cursos = cursos;
         _notificaciones = notificaciones;
         _integracionCalendario = integracionCalendario;
+        _piloto = piloto;
     }
 
     // HU11 - OBTENER ANTICIPACIÓN PREDETERMINADA
@@ -253,9 +256,12 @@ public partial class NuevaTareaVM : ObservableObject
 
             if (!ok)
             {
+                _piloto.Registrar("tarea_rechazada");
                 MensajeError = mensaje;
                 return;
             }
+
+            _piloto.Registrar(EsEdicion ? "tarea_editada" : "tarea_creada");
 
             // HU15: SQLite ya confirmó la tarea. La sincronización Phone
             // solo se realiza si el usuario la activó en Perfil.
@@ -307,6 +313,9 @@ public partial class NuevaTareaVM : ObservableObject
                     $"HU05 - Error de notificación: {ex.Message}");
             }
 
+            if (!completada && fechaAvisoValida)
+                _piloto.Registrar(notificacionProgramada ? "recordatorio_programado" : "recordatorio_no_programado");
+
             string mensajeFinal = EsEdicion
                 ? "Tarea actualizada correctamente."
                 : "Tarea guardada correctamente.";
@@ -344,6 +353,7 @@ public partial class NuevaTareaVM : ObservableObject
         }
         catch (Exception ex)
         {
+            _piloto.Registrar("tarea_error");
             MensajeError =
                 $"No se pudo guardar la tarea: {ex.Message}";
         }

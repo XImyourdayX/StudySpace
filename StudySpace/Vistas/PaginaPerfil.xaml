@@ -232,6 +232,20 @@
           <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource BordeClaro}, Dark=#393451}"/>
           <Grid ColumnDefinitions="34,*,22" ColumnSpacing="10" Padding="0,5" MinimumHeightRequest="48">
             <Grid.GestureRecognizers>
+              <TapGestureRecognizer Tapped="OnPilotoTapped"/>
+            </Grid.GestureRecognizers>
+            <Border WidthRequest="34" HeightRequest="34" Padding="0" VerticalOptions="Center" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource LavandaClaro}, Dark=#3F2A66}">
+              <Border.StrokeShape>
+                <RoundRectangle CornerRadius="10"/>
+              </Border.StrokeShape>
+              <Label Text="" FontFamily="IconosMaterial" HorizontalTextAlignment="Center" FontSize="21" VerticalOptions="Center" TextColor="{AppThemeBinding Light={StaticResource AcentoClaro}, Dark=#D1A1FF}" HorizontalOptions="Center"/>
+            </Border>
+            <Label Grid.Column="1" Text="Ayúdanos a mejorar" FontSize="13" VerticalOptions="Center" TextColor="{AppThemeBinding                                Light={StaticResource TextoClaro},                                Dark=#F5F1FF}" FontAttributes="Bold" LineBreakMode="WordWrap"/>
+            <Label Grid.Column="2" Text="" FontFamily="IconosMaterial" FontSize="20" VerticalOptions="Center" TextColor="{AppThemeBinding                                Light={StaticResource TextoSecundarioClaro},                                Dark=#BDB8D5}"/>
+          </Grid>
+          <BoxView HeightRequest="1" Color="{AppThemeBinding Light={StaticResource BordeClaro}, Dark=#393451}"/>
+          <Grid ColumnDefinitions="34,*,22" ColumnSpacing="10" Padding="0,5" MinimumHeightRequest="48">
+            <Grid.GestureRecognizers>
               <TapGestureRecognizer Command="{Binding AyudaCommand}"/>
             </Grid.GestureRecognizers>
             <Border WidthRequest="34" HeightRequest="34" Padding="0" VerticalOptions="Center" StrokeThickness="0" BackgroundColor="{AppThemeBinding Light={StaticResource LavandaClaro}, Dark=#3F2A66}">
